@@ -3,6 +3,8 @@ import mobility.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
 
@@ -33,6 +35,19 @@ public class Main {
 
          System.out.println("\n===== TEST avant de commencer TP2 ");
         testFinalTP_1();
+
+        System.out.println("\n===== TEST TP2 : POLYMORPHISME =====");
+        testPolymorphisme();
+
+        System.out.println("\n===== TEST TP2 : VELOELECT =====");
+        testVeloElectrique50();
+
+        System.out.println("\n===== TEST TP2 : BATTERIEINS =====");
+        testBatterieInsuffisante();
+        
+
+        System.out.println("\n===== TEST TP2 :  =====");
+        testVeloElectriqueDejaLoue();
     }
 
 
@@ -246,4 +261,111 @@ public class Main {
         System.out.println("Vélo à Bibliothèque : " + bibliotheque.containsBike(bike));
         System.out.println("Vélo à Campus Nord : " + campus.containsBike(bike));
     }
+    // TEST TP2 : Héritage et polymorphisme
+// TEST TP2 : Héritage et polymorphisme
+public static void testPolymorphisme() {
+
+    Bike b1 = new Bike("B-104");
+    Bike b2 = new ElectricBike("EB-201", 50);
+    Bike b3 = new ElectricBike("EB-202", 5);
+
+    // Création d'une collection commune
+    List<Bike> bikes = new ArrayList<>();
+
+    bikes.add(b1);
+    bikes.add(b2);
+    bikes.add(b3);
+
+    // Parcours de la collection
+    for (Bike bike : bikes) {
+
+        System.out.println(
+            bike.getId() + " : " + bike.canBeRented()
+        );
+    }
+}
+
+public static void testVeloElectrique50() {
+
+    Station campus = new Station("Campus Nord", 10);
+    User alice = new User("U01", "Alice");
+
+    ElectricBike bike = new ElectricBike("EB-201", 50);
+
+    campus.addBike(bike);
+
+    MobilityService service = new MobilityService();
+
+    try {
+        Rental rental = service.rentBike(
+            alice, bike, campus, LocalDateTime.now()
+        );
+
+        System.out.println("Emprunt autorisé !");
+        System.out.println("Location active : " + rental.isActive());
+        System.out.println("Vélo disponible : " + bike.isAvailable());
+
+    } catch (IllegalStateException e) {
+        System.out.println("Emprunt refusé : " + e.getMessage());
+    }
+}
+
+public static void testBatterieInsuffisante() {
+
+    Station campus = new Station("Campus Nord", 10);
+    User alice = new User("U01", "Alice");
+
+    ElectricBike bike = new ElectricBike("EB-202", 5);
+
+    campus.addBike(bike);
+
+    MobilityService service = new MobilityService();
+
+    try {
+        service.rentBike(
+            alice, bike, campus, LocalDateTime.now()
+        );
+
+    } catch (IllegalStateException e) {
+        System.out.println("Emprunt refusé : " + e.getMessage());
+    }
+
+    System.out.println("Vélo disponible : " + bike.isAvailable());
+    System.out.println("Vélo toujours dans la station : "
+            + campus.containsBike(bike));
+}
+
+public static void testVeloElectriqueDejaLoue() {
+
+    Station campus = new Station("Campus Nord", 10);
+    User alice = new User("U01", "Alice");
+
+    ElectricBike bike = new ElectricBike("EB-203", 50);
+
+    campus.addBike(bike);
+
+    MobilityService service = new MobilityService();
+
+    // Premier emprunt
+    Rental rental = service.rentBike(
+        alice, bike, campus, LocalDateTime.now()
+    );
+
+    System.out.println("Premier emprunt autorisé.");
+
+    // Deuxième emprunt
+    try {
+        service.rentBike(
+            alice, bike, campus, LocalDateTime.now()
+        );
+
+    } catch (IllegalArgumentException | IllegalStateException e) {
+        System.out.println("Deuxième emprunt refusé : " + e.getMessage());
+    }
+
+    System.out.println("Location toujours active : " + rental.isActive());
+    System.out.println("Vélo disponible : " + bike.isAvailable());
+}
+
+
 }

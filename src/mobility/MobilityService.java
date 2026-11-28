@@ -5,34 +5,36 @@ import java.time.LocalDateTime;
 public class MobilityService {
 
     public Rental rentBike(
-            User user,
-            Bike bike,
-            Station station,
-            LocalDateTime startTime) {
+        User user,
+        Bike bike,
+        Station station,
+        LocalDateTime startTime) {
 
-        // Vérifier la disponibilité
-        if (!bike.isAvailable()) {
-            throw new IllegalStateException("Bike is not available");
-        }
-
-        // Vérifier la présence dans la station
-        if (!station.containsBike(bike)) {
-            throw new IllegalArgumentException(
-                "Bike does not belong to this station"
-            );
-        }
-
-        // Retirer le vélo de la station
-        station.removeBike(bike);
-
-        // Rendre le vélo indisponible
-        bike.setAvailable(false);
-
-        // Créer une nouvelle location
-        Rental rental = new Rental(user, bike, startTime);
-
-        return rental;
+    // 1. Vérifier si le vélo peut être emprunté
+    if (!bike.canBeRented()) {
+        throw new IllegalStateException(
+            "Bike cannot be rented"
+        );
     }
+
+    // 2. Vérifier si le vélo est dans la station
+    if (!station.containsBike(bike)) {
+        throw new IllegalArgumentException(
+            "Bike does not belong to this station"
+        );
+    }
+
+    // 3. Retirer le vélo de la station
+    station.removeBike(bike);
+
+    // 4. Modifier sa disponibilité
+    bike.setAvailable(false);
+
+    // 5. Créer une location
+    Rental rental = new Rental(user, bike, startTime);
+
+    return rental;
+}
 
 public void returnBike(
         Rental rental,

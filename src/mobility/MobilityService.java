@@ -27,6 +27,22 @@ public MobilityService(EventLogger logger) {
 
     this.logger = logger;
 }
+
+private void logInfo(String message) {
+    try {
+        logger.logInfo(message);
+    } catch (IOException e) {
+        // Une erreur de journalisation ne doit pas annuler l'opération.
+    }
+}
+
+private void logError(String message) {
+    try {
+        logger.logError(message);
+    } catch (IOException e) {
+        // Une erreur de journalisation ne doit pas masquer
+        // l'exception métier ou technique initiale.
+    }}
    public Rental rentBike(
         User user,
         Bike bike,
@@ -36,6 +52,7 @@ public MobilityService(EventLogger logger) {
     // 1. Vérification des paramètres
     if (user == null || bike == null
             || station == null || startTime == null) {
+            
         throw new IllegalArgumentException(
                 "Invalid rental parameters"
         );
@@ -49,18 +66,21 @@ public MobilityService(EventLogger logger) {
     }
 
     // 3. Vérifier la disponibilité et la batterie
-    if (!bike.canBeRented()) {
-        throw new RentalRejectedException(
-                "Bike cannot be rented"
-        );
-    }
+   if (!bike.canBeRented()) {
+    logError("Rental refused: Bike cannot be rented - " + bike.getId());
 
+    throw new RentalRejectedException(
+            "Bike cannot be rented"
+    );
+}
     // 4. Vérifier l'absence d'une location active
-    if (hasActiveRental(bike)) {
-        throw new RentalRejectedException(
-                "Bike already has an active rental"
-        );
-    }
+   if (hasActiveRental(bike)) {
+    logError("Rental refused: Bike already has an active rental - " + bike.getId());
+
+    throw new RentalRejectedException(
+            "Bike already has an active rental"
+    );
+}
 
     // 5. Toutes les vérifications sont passées :
     // on peut maintenant modifier les objets.
@@ -71,6 +91,7 @@ public MobilityService(EventLogger logger) {
     Rental rental = new Rental(user, bike, startTime);
 
     rentals.add(rental);
+    logInfo("Rental accepted: " + bike.getId());
 
     return rental;
 }
@@ -111,10 +132,12 @@ public void returnBike(
 
     // 5. Vérifier la capacité de la station
     if (station.isFull()) {
-        throw new StationFullException(
-                "Station is full"
-        );
-    }
+    logError("Return refused: Station is full - " + station.getName());
+
+    throw new StationFullException(
+            "Station is full"
+    );
+}
 
     // 6. Toutes les vérifications sont passées :
     // on effectue la restitution.
@@ -122,6 +145,7 @@ public void returnBike(
     station.addBike(bike);
     bike.setAvailable(true);
     rental.finish(returnTime);
+    logInfo("Bike returned: " + bike.getId());
 }
 private boolean hasActiveRental(Bike bike) {
     return rentals.stream()
@@ -130,20 +154,5 @@ private boolean hasActiveRental(Bike bike) {
                 && rental.isActive()
             );
 }
-private void logInfo(String message) {
-    try {
-        logger.logInfo(message);
-    } catch (IOException e) {
-        // Une erreur de journalisation ne doit pas annuler l'opération.
-    }
-}
 
-private void logError(String message) {
-    try {
-        logger.logError(message);
-    } catch (IOException e) {
-        // Une erreur de journalisation ne doit pas masquer
-        // l'exception métier ou technique initiale.
-    }
-}
 }

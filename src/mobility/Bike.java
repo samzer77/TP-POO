@@ -22,7 +22,11 @@ public class Bike {
         this.available = available;
     }
 
-    public boolean canBeRented() {
-    return isAvailable();
+public final boolean canBeRented() {
+    return isAvailable() && hasSpecificRentalConditions();
+}
+
+protected boolean hasSpecificRentalConditions() {
+    return true;
 }
 }

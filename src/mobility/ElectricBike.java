@@ -24,8 +24,8 @@ public class ElectricBike extends Bike {
     }
 
     @Override
-public boolean canBeRented() {
-    return super.canBeRented() && batteryLevel >= 10;
+protected boolean hasSpecificRentalConditions() {
+    return batteryLevel >= 10;
 }
 
 }

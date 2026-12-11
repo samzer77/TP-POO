@@ -2,10 +2,14 @@
 import mobility.*;
 import mobility.observer.ConsoleMobilityObserver;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import mobility.persistence.FileStationRepository;
+import mobility.persistence.StationRepository;
+import mobility.persistence.PersistenceException;
 
 public class Main {
 
@@ -52,6 +56,9 @@ public class Main {
 
         System.out.println("\n===== TEST TP5 : OBSERVER =====");
         testObserver();
+
+        System.out.println("\n===== TEST TP6 : SER ET DESER =====");
+        testPersistence();
     }
 
 
@@ -409,4 +416,89 @@ public static void testObserver() {
 
     System.out.println("Location active : " + rental.isActive());
 }
+
+
+public static void testPersistence() {
+
+    System.out.println("===== TEST TP6 : PERSISTENCE =====");
+
+    try {
+        Station campus = new Station("Campus Nord", 10);
+        Station bibliotheque = new Station("Bibliothèque", 5);
+
+        Bike classicBike = new Bike("B-104");
+        ElectricBike electricBike = new ElectricBike("E-204", 75);
+
+        campus.addBike(classicBike);
+        bibliotheque.addBike(electricBike);
+
+        List<Station> stations = List.of(campus, bibliotheque);
+
+        // Sauvegarde dans le dossier du projet
+        StationRepository repository =
+                new FileStationRepository(Path.of("stations.txt"));
+
+        repository.save(stations);
+
+        System.out.println("Sauvegarde réussie !");
+
+        // Chargement
+        List<Station> loadedStations = repository.load();
+
+        // Vérification de la restauration
+Station loadedCampus = loadedStations.get(0);
+Station loadedLibrary = loadedStations.get(1);
+
+System.out.println("\n===== VERIFICATION =====");
+
+System.out.println("Campus Nord restauré : "
+        + loadedCampus.getName().equals(campus.getName()));
+
+System.out.println("Capacité conservée : "
+        + (loadedCampus.getCapacity() == campus.getCapacity()));
+
+System.out.println("Vélo classique restauré : "
+        + loadedCampus.getBikes().get(0).getId());
+
+System.out.println("Bibliothèque restaurée : "
+        + loadedLibrary.getName());
+
+Bike restoredBike = loadedLibrary.getBikes().get(0);
+
+System.out.println("Vélo électrique restauré : "
+        + (restoredBike instanceof ElectricBike));
+
+if (restoredBike instanceof ElectricBike electric) {
+    System.out.println("Batterie conservée : "
+            + (electric.getBatteryLevel() == 75));
+}
+
+// Les objets restaurés sont de nouvelles instances
+System.out.println("Nouvelle instance de station : "
+        + (loadedCampus != campus));
+
+System.out.println("Nouvelle instance de vélo : "
+        + (loadedCampus.getBikes().get(0) != classicBike));
+
+        System.out.println("Nombre de stations : " + loadedStations.size());
+
+        for (Station station : loadedStations) {
+            System.out.println("Station : " + station.getName());
+            System.out.println("Capacité : " + station.getCapacity());
+
+            for (Bike bike : station.getBikes()) {
+                System.out.println("Vélo : " + bike.getId());
+
+                if (bike instanceof ElectricBike electric) {
+                    System.out.println(
+                            "Batterie : " + electric.getBatteryLevel() + "%");
+                }
+            }
+        }
+
+    } catch (PersistenceException e) {
+        System.out.println("Erreur de persistance : " + e.getMessage());
+    }
+}
+
 }

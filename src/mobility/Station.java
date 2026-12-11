@@ -48,4 +48,14 @@ public class Station {
     public boolean containsBike(Bike bike) {
         return bikes.contains(bike);
     }
+
+
+public int getCapacity() {
+    return capacity;
+}
+
+public List<Bike> getBikes() {
+    return new ArrayList<>(bikes);
+}
+
 }

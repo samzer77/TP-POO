@@ -2,6 +2,8 @@ package mobility;
 
 import java.time.LocalDateTime;
 
+import mobility.pricing.TariffStrategy;
+
 public class Rental {
 
     private User user;
@@ -48,5 +50,17 @@ public class Rental {
         }
 
         this.returnTime = returnTime;
+    }
+
+    // Calcul du coût selon la stratégie choisie
+    public double calculateCost(TariffStrategy strategy) {
+
+        if (strategy == null) {
+            throw new IllegalArgumentException(
+                "Tariff strategy cannot be null"
+            );
+        }
+
+        return strategy.calculateCost(this);
     }
 }

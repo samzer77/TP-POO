@@ -12,10 +12,13 @@ import mobility.errors.StationFullException;
 import mobility.logging.EventLogger;
 import mobility.logging.FileEventLogger;
 
+import mobility.observer.MobilityObserver;
+
 public class MobilityService {
 
     private final List<Rental> rentals = new ArrayList<>();
     private final EventLogger logger;
+    private final List<MobilityObserver> observers = new ArrayList<>();
 
     // Constructeur par défaut
     public MobilityService() {
@@ -48,6 +51,28 @@ public class MobilityService {
             // Ne pas masquer l'erreur initiale.
         }
     }
+
+
+    public void addObserver(MobilityObserver observer) {
+    if (observer == null) {
+        throw new IllegalArgumentException("Observer cannot be null");
+    }
+    observers.add(observer);
+}
+
+public void removeObserver(MobilityObserver observer) {
+    observers.remove(observer);
+}
+
+private void notifyObservers(String event, Rental rental) {
+    for (MobilityObserver observer : observers) {
+        try {
+            observer.update(event, rental);
+        } catch (RuntimeException e) {
+            // L'échec d'un observateur ne doit pas affecter les autres.
+        }
+    }
+}
 
     // Emprunter un vélo
     public Rental rentBike(
@@ -102,6 +127,8 @@ public class MobilityService {
         rentals.add(rental);
 
         logInfo("Rental accepted: " + bike.getId());
+
+        notifyObservers("RENTAL_CREATED", rental);
 
         return rental;
     }
@@ -163,6 +190,7 @@ public class MobilityService {
         rental.finish(returnTime);
 
         logInfo("Bike returned: " + bike.getId());
+        notifyObservers("BIKE_RETURNED", rental);
     }
 
     // Vérifier si un vélo possède déjà une location active

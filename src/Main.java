@@ -1,5 +1,6 @@
 
 import mobility.*;
+import mobility.observer.ConsoleMobilityObserver;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -48,6 +49,9 @@ public class Main {
 
         System.out.println("\n===== TEST TP2 :  =====");
         testVeloElectriqueDejaLoue();
+
+        System.out.println("\n===== TEST TP5 : OBSERVER =====");
+        testObserver();
     }
 
 
@@ -366,6 +370,43 @@ public static void testVeloElectriqueDejaLoue() {
     System.out.println("Location toujours active : " + rental.isActive());
     System.out.println("Vélo disponible : " + bike.isAvailable());
 }
+ 
+public static void testObserver() {
 
+    System.out.println("===== TEST TP5 : OBSERVER =====");
 
+    // 1. Création des objets
+    Station campus = new Station("Campus Nord", 10);
+    Station bibliotheque = new Station("Bibliothèque", 10);
+
+    User alice = new User("U01", "Alice");
+    Bike bike = new Bike("B-104");
+
+    campus.addBike(bike);
+
+    // 2. Création du service
+    MobilityService service = new MobilityService();
+
+    // 3. Enregistrement de deux observateurs
+    service.addObserver(new ConsoleMobilityObserver());
+    service.addObserver(new ConsoleMobilityObserver());
+
+    // 4. Emprunt du vélo
+    LocalDateTime start = LocalDateTime.now();
+
+    Rental rental = service.rentBike(
+        alice, bike, campus, start
+    );
+
+    System.out.println("Location active : " + rental.isActive());
+
+    // 5. Retour du vélo
+    LocalDateTime end = start.plusMinutes(30);
+
+    service.returnBike(
+        rental, bibliotheque, end
+    );
+
+    System.out.println("Location active : " + rental.isActive());
+}
 }

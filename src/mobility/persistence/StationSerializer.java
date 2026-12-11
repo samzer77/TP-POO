@@ -57,94 +57,113 @@ public class StationSerializer {
         return content.toString();
     }
 
-    public List<Station> deserialize(String content)
-            throws PersistenceException {
+   
+public List<Station> deserialize(String content)
+        throws PersistenceException {
 
-        if (content == null || content.isBlank()) {
-            throw new PersistenceException("File content is empty");
-        }
+    if (content == null || content.isBlank()) {
+        throw new PersistenceException("File content is empty");
+    }
 
-        List<Station> stations = new ArrayList<>();
-        Station currentStation = null;
+    List<Station> stations = new ArrayList<>();
+    Station currentStation = null;
 
-        try {
-            String[] lines = content.split("\\R");
+    try {
+        String[] lines = content.split("\\R");
 
-            for (String line : lines) {
+        for (String line : lines) {
 
-                if (line.isBlank()) {
-                    continue;
+            if (line.isBlank()) {
+                continue;
+            }
+
+            String[] parts = line.split("\\|", -1);
+
+            if (parts[0].equals("STATION")) {
+
+                if (parts.length != 3) {
+                    throw new PersistenceException(
+                            "Invalid station line: " + line);
                 }
 
-                String[] parts = line.split("\\|", -1);
+                String name = decode(parts[1]);
+                int capacity = Integer.parseInt(parts[2]);
 
-                if (parts[0].equals("STATION")) {
+                if (name.isBlank()) {
+                    throw new PersistenceException(
+                            "Station name cannot be empty");
+                }
 
-                    if (parts.length != 3) {
+                if (capacity <= 0) {
+                    throw new PersistenceException(
+                            "Station capacity must be positive");
+                }
+
+                currentStation = new Station(name, capacity);
+                stations.add(currentStation);
+
+            } else if (parts[0].equals("BIKE")) {
+
+                if (currentStation == null) {
+                    throw new PersistenceException(
+                            "Bike found before any station");
+                }
+
+                Bike bike;
+
+                if (parts.length == 3 && parts[1].equals("CLASSIC")) {
+
+                    String id = decode(parts[2]);
+
+                    if (id.isBlank()) {
                         throw new PersistenceException(
-                                "Invalid station line: " + line);
+                                "Bike ID cannot be empty");
                     }
 
-                    String name = decode(parts[1]);
-                    int capacity = Integer.parseInt(parts[2]);
+                    bike = new Bike(id);
 
-                    if (capacity <= 0) {
+                } else if (parts.length == 4
+                        && parts[1].equals("ELECTRIC")) {
+
+                    String id = decode(parts[2]);
+                    int batteryLevel = Integer.parseInt(parts[3]);
+
+                    if (id.isBlank()) {
                         throw new PersistenceException(
-                                "Station capacity must be positive");
+                                "Bike ID cannot be empty");
                     }
 
-                    currentStation = new Station(name, capacity);
-                    stations.add(currentStation);
-
-                } else if (parts[0].equals("BIKE")) {
-
-                    if (currentStation == null) {
-                        throw new PersistenceException(
-                                "Bike found before any station");
-                    }
-
-                    Bike bike;
-
-                    if (parts.length == 3 && parts[1].equals("CLASSIC")) {
-
-                        String id = decode(parts[2]);
-                        bike = new Bike(id);
-
-                    } else if (parts.length == 4
-                            && parts[1].equals("ELECTRIC")) {
-
-                        String id = decode(parts[2]);
-                        int batteryLevel = Integer.parseInt(parts[3]);
-
-                        bike = new ElectricBike(id, batteryLevel);
-
-                    } else {
-                        throw new PersistenceException(
-                                "Invalid bike line: " + line);
-                    }
-
-                    currentStation.addBike(bike);
+                    bike = new ElectricBike(id, batteryLevel);
 
                 } else {
                     throw new PersistenceException(
-                            "Unknown data type: " + parts[0]);
+                            "Invalid bike line: " + line);
                 }
+
+                // addBike vérifie notamment la capacité de la station.
+                currentStation.addBike(bike);
+
+            } else {
+                throw new PersistenceException(
+                        "Unknown data type: " + parts[0]);
             }
-
-        } catch (PersistenceException e) {
-            throw e;
-
-        } catch (Exception e) {
-            throw new PersistenceException(
-                    "Unable to deserialize station data", e);
         }
 
-        if (stations.isEmpty()) {
-            throw new PersistenceException("No station found");
-        }
+    } catch (PersistenceException e) {
+        throw e;
 
-        return stations;
+    } catch (Exception e) {
+        throw new PersistenceException(
+                "Unable to deserialize station data", e);
     }
+
+    if (stations.isEmpty()) {
+        throw new PersistenceException("No station found");
+    }
+
+    return stations;
+}
+
 
     private String encode(String value) throws PersistenceException {
 

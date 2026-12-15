@@ -5,10 +5,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.file.Path;
+import mobility.logging.FileEventLogger;
 import java.time.LocalDateTime;
 import mobility.errors.RentalRejectedException;
 import mobility.errors.StationFullException;
-import mobility.logging.FileEventLogger;
+
 
 class MobilityServiceTest {
 

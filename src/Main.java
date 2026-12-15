@@ -11,7 +11,8 @@ import java.util.List;
 import mobility.persistence.FileStationRepository;
 import mobility.persistence.StationRepository;
 import mobility.persistence.PersistenceException;
-
+import mobility.pricing.DurationBasedStrategy;
+import mobility.pricing.TariffStrategy;
 public class Main {
 
     static DateTimeFormatter format =
@@ -60,6 +61,9 @@ public class Main {
 
         System.out.println("\n===== TEST TP6 : SER ET DESER =====");
         testPersistence();
+
+        System.out.println("\n===== DEMONSTRATION FINALE TP7 =====");
+scenarioFinalTP7();
     }
 
 
@@ -508,6 +512,98 @@ System.out.println("Nouvelle instance de vélo : "
                 if (bike instanceof ElectricBike electric) {
                     System.out.println(
                             "Batterie : " + electric.getBatteryLevel() + "%");
+                }
+            }
+        }
+
+    } catch (PersistenceException e) {
+        System.out.println("Erreur de persistance : " + e.getMessage());
+    }
+}
+
+
+
+public static void scenarioFinalTP7() {
+
+    System.out.println("\n===== SCENARIO FINAL TP7 =====");
+
+    try {
+        // 1. Création des stations
+        Station campus = new Station("Campus Nord", 10);
+        Station bibliotheque = new Station("Bibliothèque", 5);
+
+        // 2. Création des vélos
+        Bike classicBike = new Bike("B-104");
+        ElectricBike electricBike = new ElectricBike("E-204", 75);
+
+        campus.addBike(classicBike);
+        campus.addBike(electricBike);
+
+        // 3. Création de l'utilisateur et du service
+        User alice = new User("U01", "Alice");
+
+        MobilityService service = new MobilityService(
+            new FileEventLogger(Path.of("mobility.log"))
+        );
+
+        service.addObserver(new ConsoleMobilityObserver());
+
+        // 4. Alice emprunte le vélo électrique
+        LocalDateTime start = LocalDateTime.now();
+
+        Rental rental = service.rentBike(
+            alice, electricBike, campus, start
+        );
+
+        System.out.println("Emprunt effectué par Alice.");
+        System.out.println("Location active : " + rental.isActive());
+
+        // 5. Restitution après 45 minutes
+        LocalDateTime end = start.plusMinutes(45);
+
+        service.returnBike(rental, bibliotheque, end);
+
+        System.out.println("Vélo restitué à la Bibliothèque.");
+        System.out.println("Location active : " + rental.isActive());
+
+        // 6. Calcul du tarif
+        TariffStrategy tariff = new DurationBasedStrategy();
+
+        double cost = rental.calculateCost(tariff);
+
+        System.out.printf("Durée : 45 minutes%n");
+        System.out.printf("Coût de la location : %.2f €%n", cost);
+
+        // 7. Sauvegarde des stations
+        List<Station> stations = List.of(campus, bibliotheque);
+
+        StationRepository repository =
+            new FileStationRepository(Path.of("stations-tp7.txt"));
+
+        repository.save(stations);
+
+        System.out.println("\nSauvegarde des stations réussie.");
+
+        // 8. Rechargement des stations
+        List<Station> restoredStations = repository.load();
+
+        System.out.println("Rechargement réussi.");
+        System.out.println("Nombre de stations restaurées : "
+            + restoredStations.size());
+
+        // 9. Vérification des données restaurées
+        for (Station station : restoredStations) {
+
+            System.out.println("\nStation : " + station.getName());
+            System.out.println("Capacité : " + station.getCapacity());
+
+            for (Bike bike : station.getBikes()) {
+
+                System.out.println("Vélo : " + bike.getId());
+
+                if (bike instanceof ElectricBike electric) {
+                    System.out.println("Batterie : "
+                        + electric.getBatteryLevel() + "%");
                 }
             }
         }

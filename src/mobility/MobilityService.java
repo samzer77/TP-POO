@@ -3,14 +3,14 @@ package mobility;
 
 import java.time.LocalDateTime;
 import java.io.IOException;
-import java.nio.file.Path;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import mobility.errors.RentalRejectedException;
 import mobility.errors.StationFullException;
 import mobility.logging.EventLogger;
-import mobility.logging.FileEventLogger;
+
 
 import mobility.observer.MobilityObserver;
 
@@ -20,10 +20,7 @@ public class MobilityService {
     private final EventLogger logger;
     private final List<MobilityObserver> observers = new ArrayList<>();
 
-    // Constructeur par défaut
-    public MobilityService() {
-        this(new FileEventLogger(Path.of("mobility.log")));
-    }
+    
 
     // Constructeur avec injection du logger
     public MobilityService(EventLogger logger) {

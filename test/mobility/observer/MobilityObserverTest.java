@@ -4,9 +4,11 @@ package mobility.observer;
 import mobility.*;
 import mobility.errors.RentalRejectedException;
 import mobility.errors.StationFullException;
+import mobility.logging.FileEventLogger;
 
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -16,7 +18,9 @@ class MobilityObserverTest {
 
     @Test
     void observersAreNotifiedAfterSuccessfulRental() {
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         Station station = new Station("Campus Nord", 5);
         User alice = new User("U01", "Alice");
@@ -44,7 +48,9 @@ class MobilityObserverTest {
 
     @Test
     void observersAreNotifiedAfterSuccessfulReturn() {
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         Station departure = new Station("Campus Nord", 5);
         Station arrival = new Station("Bibliothèque", 5);
@@ -80,7 +86,9 @@ class MobilityObserverTest {
 
     @Test
     void observersAreNotNotifiedAfterRefusedRental() {
-        MobilityService service = new MobilityService();
+       MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         Station station = new Station("Campus Nord", 5);
         User alice = new User("U01", "Alice");
@@ -112,7 +120,9 @@ class MobilityObserverTest {
 
     @Test
     void observersAreNotNotifiedAfterRefusedReturn() {
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         Station departure = new Station("Départ", 5);
         Station arrival = new Station("Arrivée", 1);
@@ -151,7 +161,9 @@ class MobilityObserverTest {
 
     @Test
     void observerFailureDoesNotPreventOtherObserversFromBeingNotified() {
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         Station station = new Station("Campus Nord", 5);
         User alice = new User("U01", "Alice");
@@ -185,7 +197,9 @@ class MobilityObserverTest {
 
     @Test
     void removedObserverIsNoLongerNotified() {
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         Station station = new Station("Campus Nord", 5);
         User alice = new User("U01", "Alice");

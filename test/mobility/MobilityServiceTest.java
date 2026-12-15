@@ -4,9 +4,11 @@ package mobility;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import mobility.errors.RentalRejectedException;
 import mobility.errors.StationFullException;
+import mobility.logging.FileEventLogger;
 
 class MobilityServiceTest {
 
@@ -24,7 +26,9 @@ class MobilityServiceTest {
         campus.addBike(bike);
         campus.addBike(otherBike);
 
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         LocalDateTime start = LocalDateTime.now();
 
@@ -59,7 +63,9 @@ class MobilityServiceTest {
         Station campus = new Station("Campus Nord", 10);
         campus.addBike(bike);
 
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         LocalDateTime start = LocalDateTime.now();
 
@@ -89,7 +95,9 @@ class MobilityServiceTest {
 
         campus.addBike(bike);
 
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         LocalDateTime start = LocalDateTime.now();
         Rental rental = service.rentBike(
@@ -120,7 +128,9 @@ void insufficientBatteryRefusesRental() {
     Station campus = new Station("Campus Nord", 10);
     campus.addBike(bike);
 
-    MobilityService service = new MobilityService();
+    MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
     LocalDateTime start = LocalDateTime.now();
 
@@ -149,7 +159,9 @@ void secondRentalIsRejected() {
     Station campus = new Station("Campus Nord", 10);
     campus.addBike(bike);
 
-    MobilityService service = new MobilityService();
+    MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
     LocalDateTime start = LocalDateTime.now();
 
@@ -186,7 +198,9 @@ void returnBikeToFullStationIsRejected() {
 
     campus.addBike(bike);
 
-    MobilityService service = new MobilityService();
+    MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
     LocalDateTime start = LocalDateTime.now();
 

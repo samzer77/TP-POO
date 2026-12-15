@@ -1,5 +1,6 @@
 
 import mobility.*;
+import mobility.logging.FileEventLogger;
 import mobility.observer.ConsoleMobilityObserver;
 
 import java.nio.file.Path;
@@ -73,7 +74,9 @@ public class Main {
 
         campus.addBike(bike);
 
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         LocalDateTime start = LocalDateTime.now();
 
@@ -135,7 +138,9 @@ public class Main {
 
         campus.addBike(bike);
 
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         LocalDateTime start = LocalDateTime.now();
 
@@ -199,7 +204,9 @@ public class Main {
         // On remplit la station d'arrivée
         arrivee.addBike(bike2);
 
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         LocalDateTime start = LocalDateTime.now();
 
@@ -239,7 +246,9 @@ public class Main {
         // 4. Ajouter le vélo à Campus Nord
         campus.addBike(bike);
 
-        MobilityService service = new MobilityService();
+        MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
         DateTimeFormatter format =
                 DateTimeFormatter.ofPattern("HH:mm");
@@ -305,7 +314,9 @@ public static void testVeloElectrique50() {
 
     campus.addBike(bike);
 
-    MobilityService service = new MobilityService();
+    MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
     try {
         Rental rental = service.rentBike(
@@ -329,8 +340,9 @@ public static void testBatterieInsuffisante() {
     ElectricBike bike = new ElectricBike("EB-202", 5);
 
     campus.addBike(bike);
-
-    MobilityService service = new MobilityService();
+MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
     try {
         service.rentBike(
@@ -355,7 +367,9 @@ public static void testVeloElectriqueDejaLoue() {
 
     campus.addBike(bike);
 
-    MobilityService service = new MobilityService();
+    MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
     // Premier emprunt
     Rental rental = service.rentBike(
@@ -392,7 +406,9 @@ public static void testObserver() {
     campus.addBike(bike);
 
     // 2. Création du service
-    MobilityService service = new MobilityService();
+    MobilityService service = new MobilityService(
+        new FileEventLogger(Path.of("mobility.log"))
+);
 
     // 3. Enregistrement de deux observateurs
     service.addObserver(new ConsoleMobilityObserver());
